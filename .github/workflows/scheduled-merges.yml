@@ -1,11 +1,9 @@
-name: Scheduled PR Merges
+name: One-Time PR Merge at 2AM
 
 on:
   schedule:
-    # 2 AM EST = 7 AM UTC (during standard time)
-    # 2 AM EDT = 6 AM UTC (during daylight time)
-    # Using 7 AM UTC for EST
-    - cron: '0 7 * * *'
+    # Run once at 2 AM EST on September 4th, 2025 (7 AM UTC)
+    - cron: '0 7 4 9 *'
   workflow_dispatch:
     inputs:
       repo:
@@ -37,18 +35,19 @@ jobs:
           echo "Merging PR #${{ inputs.pr_number }} in ${{ inputs.repo }}"
           gh pr merge ${{ inputs.pr_number }} \
             --repo ameriglide/${{ inputs.repo }} \
-            --${{ inputs.merge_method }} \
+            --rebase \
             --delete-branch
         env:
           GITHUB_TOKEN: ${{ secrets.ORG_AUTOMATION_TOKEN }}
 
-      - name: Check for scheduled merges
+      - name: Merge PR #34 (Scheduled)
         if: github.event_name == 'schedule'
         run: |
-          echo "Checking for PRs scheduled to merge..."
-          # This would check for PRs with specific labels or comments
-          # For now, we'll just log that the scheduled job ran
-          echo "Scheduled merge job executed at $(date)"
-          # Future enhancement: query PRs with 'auto-merge-2am' label
+          echo "Scheduled merge at 2 AM EST for PR #34 in beejax"
+          gh pr merge 34 \
+            --repo ameriglide/beejax \
+            --rebase \
+            --delete-branch
+          echo "✅ PR #34 merged successfully"
         env:
           GITHUB_TOKEN: ${{ secrets.ORG_AUTOMATION_TOKEN }}
