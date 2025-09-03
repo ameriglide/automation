@@ -1,0 +1,54 @@
+name: Scheduled PR Merges
+
+on:
+  schedule:
+    # 2 AM EST = 7 AM UTC (during standard time)
+    # 2 AM EDT = 6 AM UTC (during daylight time)
+    # Using 7 AM UTC for EST
+    - cron: '0 7 * * *'
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: 'Repository name (without org prefix)'
+        required: true
+        default: 'beejax'
+        type: string
+      pr_number:
+        description: 'PR number to merge'
+        required: true
+        type: string
+      merge_method:
+        description: 'Merge method'
+        required: true
+        default: 'squash'
+        type: choice
+        options:
+          - squash
+          - merge
+          - rebase
+
+jobs:
+  scheduled-merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge PR (Manual Trigger)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          echo "Merging PR #${{ inputs.pr_number }} in ${{ inputs.repo }}"
+          gh pr merge ${{ inputs.pr_number }} \
+            --repo ameriglide/${{ inputs.repo }} \
+            --${{ inputs.merge_method }} \
+            --delete-branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.ORG_AUTOMATION_TOKEN }}
+
+      - name: Check for scheduled merges
+        if: github.event_name == 'schedule'
+        run: |
+          echo "Checking for PRs scheduled to merge..."
+          # This would check for PRs with specific labels or comments
+          # For now, we'll just log that the scheduled job ran
+          echo "Scheduled merge job executed at $(date)"
+          # Future enhancement: query PRs with 'auto-merge-2am' label
+        env:
+          GITHUB_TOKEN: ${{ secrets.ORG_AUTOMATION_TOKEN }}
